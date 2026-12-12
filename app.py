@@ -10,12 +10,6 @@ from pydantic import BaseModel, Field
 
 from backend import run_travel_agent, resume_travel_agent
 
-# This is kept from the original project to allow the existing synchronous
-# agent functions to call async MCP helpers inside FastAPI.
-import nest_asyncio
-
-nest_asyncio.apply()
-
 BASE_DIR = Path(__file__).resolve().parent
 
 app = FastAPI(
@@ -52,7 +46,9 @@ async def home(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="index.html",
-        context={},
+        context={
+            "style_version": (BASE_DIR / "static" / "style.css").stat().st_mtime_ns,
+        },
     )
 
 
