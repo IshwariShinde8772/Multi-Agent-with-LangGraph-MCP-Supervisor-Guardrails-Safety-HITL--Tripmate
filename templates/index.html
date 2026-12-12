@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="Plan a more thoughtful trip with TripMate AI. Get flight research, hotel ideas, and a practical day-by-day itinerary in one place."
+    >
+    <meta name="theme-color" content="#f8f8f5">
+    <title>TripMate — Your next trip, thoughtfully planned</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    >
+    <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js" defer></script>
+    <script src="{{ url_for('static', path='/script.js') }}" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <header class="site-header">
+      <div class="nav-shell">
+        <a class="brand" href="#" aria-label="TripMate home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M5.2 18.2 25.9 6.7c1.4-.8 2.9.7 2.1 2.1L16.5 29.5c-.6 1.1-2.2.9-2.5-.3l-2.1-7.5-7.5-2.1c-1.2-.3-1.4-1.9-.3-2.5Z" fill="currentColor"/>
+              <path d="m11.9 21.7 7.3-7.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-name">tripmate<span class="brand-period">.</span></span>
+        </a>
+
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation">
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="primary-nav" id="primary-navigation" aria-label="Main navigation">
+          <a href="#how-it-works">How it works</a>
+          <a href="#inspiration">Get inspired</a>
+          <a class="nav-cta" href="#planner">
+            Plan a trip
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 10h11.6m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="hero-section" id="planner">
+        <div class="hero-shell">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-dot"></span> A little less planning. A lot more going.</div>
+            <h1>Your next trip,<br>thoughtfully <span>planned.</span></h1>
+            <p class="hero-description">
+              Tell us what you’re dreaming of. TripMate brings the flights, stays, and little details together into one trip that feels like yours.
+            </p>
+
+            <form class="planner-form" id="travel-form" onsubmit="event.preventDefault(); sendMessage();">
+              <label class="prompt-label" for="userInput">
+                Where would you like to go?
+                <span>Start with a feeling, a place, or a budget</span>
+              </label>
+              <textarea
+                id="userInput"
+                name="message"
+                rows="3"
+                maxlength="1200"
+                placeholder="Try “A relaxed 5-day trip to Kyoto with great food, temples, and a $1,500 budget”"
+                required
+              ></textarea>
+              <div class="form-footer">
+                <span class="input-hint"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9 8v4m0-6h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Add dates, budget, or who’s going for a more personal plan</span>
+                <button class="submit-button" type="submit" id="sendBtn">
+                  <span id="btnText">Create my trip</span>
+                  <span class="button-loader hidden" id="btnLoader" aria-label="Planning your trip"></span>
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 10h11.6m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </form>
+
+            <div class="error-box hidden" id="errorBox" role="alert"></div>
+
+            <div class="suggestions">
+              <span class="suggestions-label">Need a starting point?</span>
+              <div class="suggestion-list">
+                <button type="button" class="suggestion-chip" data-prompt="Plan a 5-day food and culture trip to Kyoto for two, with a mid-range budget." onclick="setPrompt(this.dataset.prompt)">A Kyoto food escape</button>
+                <button type="button" class="suggestion-chip" data-prompt="Plan a relaxing 4-day beach trip to Bali with boutique hotel ideas and a $1,200 budget." onclick="setPrompt(this.dataset.prompt)">A slow week in Bali</button>
+                <button type="button" class="suggestion-chip" data-prompt="Plan a 3-day city break in Paris with art, great cafes, and walkable neighborhoods." onclick="setPrompt(this.dataset.prompt)">A long weekend in Paris</button>
+              </div>
+            </div>
+            <p class="privacy-note"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 7V5.8a4 4 0 0 1 8 0V7m-8 0h8a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 13 15H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 7Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Your trip starts with a conversation, not a commitment.</p>
+          </div>
+
+          <div class="hero-visual">
+            <div class="hero-photo-wrap">
+              <img
+                class="hero-photo"
+                src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&amp;fit=crop&amp;w=1100&amp;q=85"
+                alt="A quiet Kyoto street lined with traditional wooden houses"
+                fetchpriority="high"
+              >
+              <div class="photo-shade"></div>
+              <div class="photo-topline"><span class="live-dot"></span> YOUR NEXT CHAPTER</div>
+              <div class="destination-caption">
+                <span class="destination-kicker">A place to begin</span>
+                <h2>Kyoto, Japan</h2>
+                <p>Ancient calm. Wonderful little surprises.</p>
+              </div>
+              <div class="floating-note">
+                <span class="note-icon" aria-hidden="true">
+                  <svg viewBox="0 0 22 22"><path d="M4.2 16.9 18 3.1m-9.5.2h9.3v9.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span><strong>Made for your kind of trip</strong><small>Flights · stays · day-by-day ideas</small></span>
+              </div>
+            </div>
+            <div class="visual-caption">
+              <span>GOOD TRIPS START WITH A GOOD PLAN</span>
+              <span class="caption-line"></span>
+              <span>01 — 03</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-bottom">
+          <div class="hero-bottom-inner">
+            <span>THE WHOLE TRIP, IN ONE PLACE</span>
+            <div class="hero-benefits">
+              <span><i class="benefit-icon benefit-plane">↗</i> Flight research</span>
+              <span><i class="benefit-icon benefit-stay">⌂</i> Stay ideas</span>
+              <span><i class="benefit-icon benefit-plan">✳</i> Personal itinerary</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="results-section hidden" id="resultSection" aria-labelledby="results-title">
+        <div class="section-shell">
+          <div class="results-heading">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR TRIP, TAKING SHAPE</div>
+              <h2 id="results-title">Your travel plan</h2>
+            </div>
+            <a class="text-button" href="#planner">
+              Plan another trip
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 10h11.6m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+          <div class="loading-card" id="loading-card" hidden>
+            <span class="loading-orbit" aria-hidden="true"><i></i><i></i><i></i></span>
+            <div>
+              <strong>Putting your trip together</strong>
+              <p>Looking into flights and stays, then shaping a day-by-day plan.</p>
+            </div>
+          </div>
+          <div class="workflow-status" id="workflowStatus" hidden>
+            <div class="workflow-status-main">
+              <span class="status-badge" id="guardrailStatus"></span>
+              <span class="status-badge status-badge-neutral" id="approvalStatus"></span>
+            </div>
+            <div class="agent-route" id="agentRoute" aria-label="Selected travel agents"></div>
+          </div>
+
+          <section class="approval-panel" id="approvalPanel" aria-labelledby="approval-title" hidden>
+            <div class="approval-heading">
+              <span class="approval-icon" aria-hidden="true">✓</span>
+              <div>
+                <p class="approval-kicker">Human review required</p>
+                <h3 id="approval-title">Review your draft itinerary</h3>
+              </div>
+            </div>
+            <p id="approvalRequest" class="approval-request"></p>
+            <label for="approvalFeedback">
+              Revision feedback <span>(required to request changes)</span>
+            </label>
+            <textarea id="approvalFeedback" rows="3" maxlength="1000" placeholder="Example: Add a lower-cost hotel, keep the third day flexible, and prioritize local food."></textarea>
+            <div class="approval-actions">
+              <button type="button" class="revision-button" id="revisionBtn" onclick="submitApproval(false)">Request revision</button>
+              <button type="button" class="approve-button" id="approveBtn" onclick="submitApproval(true)">Approve plan <span aria-hidden="true">→</span></button>
+            </div>
+          </section>
+
+          <article class="answer-card" id="answerCard">
+            <div class="answer-topline">
+              <div class="answer-brand"><span class="mini-brand-mark" aria-hidden="true">✦</span> YOUR TRIPMATE PLAN</div>
+              <div class="answer-actions">
+                <button type="button" class="copy-btn" onclick="copyResult()">
+                  <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="6" y="5" width="8" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M11 3.5H5.5A1.5 1.5 0 0 0 4 5v7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                  Copy plan
+                </button>
+                <button type="button" class="download-btn" onclick="downloadPDF()">
+                  <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2.5v8m-3-3 3 3 3-3M3.5 12v2.2c0 .7.6 1.3 1.3 1.3h8.4c.7 0 1.3-.6 1.3-1.3V12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span class="download-label">Download PDF</span>
+                </button>
+              </div>
+            </div>
+            <div id="pdfContent" class="pdf-content">
+              <div class="pdf-heading">
+                <span>YOUR PERSONAL TRAVEL ITINERARY</span>
+                <p id="threadInfo"></p>
+              </div>
+              <div class="answer-content markdown-content trip-plan-content" id="resultBox"></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="inspiration-section" id="inspiration">
+        <div class="section-shell">
+          <div class="section-heading">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-dot"></span> A LITTLE INSPIRATION</div>
+              <h2>Somewhere is calling.</h2>
+            </div>
+            <p>Not sure where to start? Find a place that feels like you, then let’s make it happen.</p>
+          </div>
+
+          <div class="destination-grid">
+            <button class="destination-card destination-card-large" type="button" data-prompt="Plan a 5-day culture, food, and neighborhood-wandering trip to Kyoto, Japan for two. Include flight research, hotel ideas, and a practical daily itinerary.">
+              <img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&amp;fit=crop&amp;w=900&amp;q=80" alt="" loading="lazy">
+              <span class="destination-overlay"></span>
+              <span class="destination-card-content"><span class="destination-region">JAPAN · CULTURE</span><strong>Find your quiet in Kyoto</strong><span class="destination-action">PLAN THIS TRIP <i>↗</i></span></span>
+            </button>
+            <button class="destination-card" type="button" data-prompt="Plan a relaxing 5-day trip to the Amalfi Coast in Italy for two, with coastal towns, local food, hotel suggestions, and an estimated budget.">
+              <img src="https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="" loading="lazy">
+              <span class="destination-overlay"></span>
+              <span class="destination-card-content"><span class="destination-region">ITALY · COAST</span><strong>Take the scenic way</strong><span class="destination-action">AMALFI COAST <i>↗</i></span></span>
+            </button>
+            <button class="destination-card" type="button" data-prompt="Plan a 4-day trip to Barcelona with architecture, relaxed beach time, local food markets, and walkable neighborhoods. Include hotel ideas and a daily itinerary.">
+              <img src="https://images.unsplash.com/photo-1583422409516-2895a77efded?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="" loading="lazy">
+              <span class="destination-overlay"></span>
+              <span class="destination-card-content"><span class="destination-region">SPAIN · CITY BREAK</span><strong>Meet me in Barcelona</strong><span class="destination-action">PLAN THIS TRIP <i>↗</i></span></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="how-section" id="how-it-works">
+        <div class="section-shell how-shell">
+          <div class="how-intro">
+            <div class="eyebrow"><span class="eyebrow-dot"></span> THOUGHTFUL BY DESIGN</div>
+            <h2>Less tab-hopping.<br><span>More looking forward.</span></h2>
+            <p>Good travel planning should feel like the start of the adventure. TripMate brings the moving parts together, so you can focus on the moments that matter.</p>
+          </div>
+          <div class="steps-list">
+            <div class="step-item">
+              <span class="step-number">01</span>
+              <div><h3>Tell us what you have in mind</h3><p>Share a destination, dates, budget, or simply the kind of trip you’re craving.</p></div>
+              <span class="step-symbol" aria-hidden="true">↗</span>
+            </div>
+            <div class="step-item">
+              <span class="step-number">02</span>
+              <div><h3>We bring the pieces together</h3><p>Our travel agents research flight information and stays, then build a practical itinerary.</p></div>
+              <span class="step-symbol" aria-hidden="true">✳</span>
+            </div>
+            <div class="step-item">
+              <span class="step-number">03</span>
+              <div><h3>Get a plan worth getting excited about</h3><p>See your trip summary, suggestions, day-by-day ideas, and budget notes all in one place.</p></div>
+              <span class="step-symbol" aria-hidden="true">✦</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <a class="brand footer-brand" href="#" aria-label="TripMate home">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5.2 18.2 25.9 6.7c1.4-.8 2.9.7 2.1 2.1L16.5 29.5c-.6 1.1-2.2.9-2.5-.3l-2.1-7.5-7.5-2.1c-1.2-.3-1.4-1.9-.3-2.5Z" fill="currentColor"/><path d="m11.9 21.7 7.3-7.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <span class="brand-name">tripmate<span class="brand-period">.</span></span>
+        </a>
+        <p>Thoughtful trips start here.</p>
+        <span class="footer-meta">FLIGHTS · STAYS · STORIES</span>
+      </div>
+    </footer>
+  </body>
+</html>
